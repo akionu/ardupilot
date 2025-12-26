@@ -152,6 +152,10 @@ Mode *Copter::mode_from_mode_num(const Mode::Number mode)
             return &mode_turtle;
 #endif
 
+// always on:
+        case Mode::Number::REDUCED_G:
+            return &mode_reduced_g;
+
         default:
             break;
     }

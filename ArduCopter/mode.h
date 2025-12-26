@@ -101,6 +101,7 @@ public:
         AUTOROTATE =   26,  // Autonomous autorotation
         AUTO_RTL =     27,  // Auto RTL, this is not a true mode, AUTO will report as this mode if entered to perform a DO_LAND_START Landing sequence
         TURTLE =       28,  // Flip over after crash
+        REDUCED_G =    29,  // Flip over after crash
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
@@ -992,6 +993,41 @@ private:
     int8_t pitch_dir;                   // pitch direction (-1 = pitch forward, 1 = pitch back)
 };
 
+// 微小重力，追加
+class ModeReducedGravity : public Mode {
+
+public:
+    using Mode::Mode;
+    Number mode_number() const override { return Number::REDUCED_G; }  // 新しいモード番号を定義
+
+    bool init(bool ignore_checks) override;
+    void run() override;
+
+    bool requires_GPS() const override { return true; }
+    bool has_manual_throttle() const override { return false; }
+    bool allows_arming(AP_Arming::Method method) const override { return false; }
+    bool is_autopilot() const override { return true; }
+
+protected:
+    const char *name() const override { return "REDUCED_G"; }
+    const char *name4() const override { return "REDG"; }
+
+private:
+    enum class ReducedGState {
+        Stabilize,
+        ReducedG,
+        Abort
+    };
+    
+    void run_stabilize();
+    void run_reduced_g();
+    void run_horizontal_control();
+    
+    ReducedGState _state;
+    uint32_t start_time_ms;
+    uint32_t descent_start_time_ms;
+    bool control_position;
+};
 
 #if MODE_FLOWHOLD_ENABLED
 /*
